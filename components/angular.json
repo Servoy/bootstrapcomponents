@@ -9,18 +9,31 @@
     "@servoy/bootstrapcomponents": {
       "projectType": "library",
       "root": "projects/bootstrapcomponents",
-      "sourceRoot": "projects/bootstrapcomponents/src",
+      "sourceRoot": "projects/bootstrapcomponents",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/bootstrapcomponents/tsconfig.lib.json",
-            "project": "projects/bootstrapcomponents/ng-package.json"
+            "outputPath": "dist/servoy/bootstrapcomponents",
+            "assets": [
+              "projects/bootstrapcomponents/svy_bootstrapcomponents.css"
+            ],
+            "allowedNonPeerDependencies": [
+              "@eonasdan/tempus-dominus",
+              "@popperjs/core",
+              "@angular/cdk",
+              "@ng-bootstrap/ng-bootstrap",
+              "bootstrap"
+            ]
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/bootstrapcomponents/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "compilationMode": "full"
             }
           }
         },
