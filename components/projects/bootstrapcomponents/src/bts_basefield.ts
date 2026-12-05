@@ -154,7 +154,8 @@ export class ServoyBootstrapBasefield<T extends HTMLElement> extends ServoyBoots
     public getAsPlainText(): string {
         const dataProviderID = this._dataProviderID();
         if (dataProviderID) {
-            return dataProviderID.replace(/<[^>]*>/g, '');
+            // also strip an unclosed tag at the end ('a<script'), so no '<' tag start is left behind
+            return dataProviderID.replace(/<[^>]*(?:>|$)/g, '');
         }
         return dataProviderID;
     }

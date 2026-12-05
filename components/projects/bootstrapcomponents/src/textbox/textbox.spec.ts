@@ -52,6 +52,34 @@ describe('ServoyBootstrapTextbox', () => {
         expect(input).not.toBeNull();
     });
 
+    describe('getAsPlainText', () => {
+        it('strips html tags', async () => {
+            fixture.componentRef.setInput('dataProviderID', '<b>bold</b> and <i>italic</i>');
+            fixture.detectChanges();
+            expect(component.getAsPlainText()).toBe('bold and italic');
+        });
+
+        it('leaves no tag behind for nested tag fragments', async () => {
+            fixture.componentRef.setInput('dataProviderID', '<scr<b>ipt>alert(1)</scr</b>ipt>');
+            fixture.detectChanges();
+            const text = component.getAsPlainText();
+            expect(text).not.toContain('<');
+            expect(text).toBe('ipt>alert(1)ipt>');
+        });
+
+        it('strips an unclosed tag at the end', async () => {
+            fixture.componentRef.setInput('dataProviderID', 'text<script');
+            fixture.detectChanges();
+            expect(component.getAsPlainText()).toBe('text');
+        });
+
+        it('returns an empty value as is', async () => {
+            fixture.componentRef.setInput('dataProviderID', '');
+            fixture.detectChanges();
+            expect(component.getAsPlainText()).toBe('');
+        });
+    });
+
     it('should return a valid native element from getNativeElement()', () => {
         expect(component.getNativeElement()).not.toBeNull();
         expect(component.getNativeElement()).toBeInstanceOf(HTMLElement);
