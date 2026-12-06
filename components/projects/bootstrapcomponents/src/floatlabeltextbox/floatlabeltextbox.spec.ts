@@ -144,6 +144,53 @@ describe('ServoyFloatLabelBootstrapTextbox', () => {
         }
     });
 
+    describe('onDataChange rejection shows the errorMessage (#42)', () => {
+        const errorText = () => fixture.nativeElement.querySelector('.bts-floatlabeltextbox-error-text');
+        const render = async () => {
+            fixture.detectChanges();
+            await fixture.whenStable();
+        };
+
+        it('shows the errorMessage when onDataChange returns false', async () => {
+            await createComponent({ errorMessage: 'invalid value' });
+            component.onDataChangeCallback({}, false);
+            await render();
+            expect(component.errorShow()).toBe(true);
+            expect(errorText()?.textContent).toContain('invalid value');
+        });
+
+        it('shows the errorMessage when onDataChange returns an error string', async () => {
+            await createComponent({ errorMessage: 'invalid value' });
+            component.onDataChangeCallback({}, 'not allowed');
+            await render();
+            expect(component.errorShow()).toBe(true);
+        });
+
+        it('hides it again when a later value is accepted', async () => {
+            await createComponent({ errorMessage: 'invalid value' });
+            component.onDataChangeCallback({}, false);
+            await render();
+            component.onDataChangeCallback({}, true);
+            await render();
+            expect(component.errorShow()).toBe(false);
+            expect(errorText()).toBeNull();
+        });
+
+        it('leaves an error shown by toggleErrorMessage alone on an accepted value', async () => {
+            await createComponent({ errorMessage: 'invalid value' });
+            component.toggleErrorMessage(true);
+            component.onDataChangeCallback({}, true);
+            await render();
+            expect(component.errorShow()).toBe(true);
+        });
+
+        it('does nothing without an errorMessage', async () => {
+            await createComponent({});
+            component.onDataChangeCallback({}, false);
+            await render();
+            expect(component.errorShow()).toBeFalsy();
+        });
+    });
     describe('errorShow two-way binding', () => {
         it('should reflect a server-set errorShow value in the rendered error text', async () => {
             await createComponent({ errorMessage: 'invalid value' });
