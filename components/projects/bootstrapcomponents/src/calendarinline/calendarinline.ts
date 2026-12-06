@@ -37,18 +37,16 @@ export class ServoyBootstrapCalendarinline extends ServoyBootstrapBaseCalendar {
             if (change.currentValue) {
                 if (change.currentValue.type === 'DATETIME' && change.currentValue.display) {
                     this.updateConfig(change.currentValue.display);
-                    if (this.picker !== null) {
-                        this.picker.dispose();
-                        this.picker = null as any;
-                        this.initializePicker();
-                        const dataProviderID = this._dataProviderID();
-                        const value = (dataProviderID instanceof Date) ? DateTime.convert(dataProviderID, undefined, this.config.localization) : null;
-                        this.picker.dates.setValue(value as any);
-                    }
+                    this.recreatePicker();
                 }
             } else {
                 this.log.warn('wrong format or type given into the calendar field ' + JSON.stringify(change.currentValue));
             }
+        }
+        if (changes.calendarWeeks && !changes.calendarWeeks.firstChange) {
+            // the inline picker is always shown and tempus-dominus only builds the week number column
+            // when it creates the days grid, updateOptions does not add/remove it: rebuild the picker (#8)
+            this.recreatePicker();
         }
         if (changes.enabled) {
             const nativeElem = this.elementRef()!.nativeElement;
@@ -57,6 +55,20 @@ export class ServoyBootstrapCalendarinline extends ServoyBootstrapBaseCalendar {
             } else {
                 nativeElem.classList.add('bts-calendar-inline-disabled');
             }
+        }
+    }
+
+    /**
+     * Disposes and re-creates the (always visible) inline picker with the current config and selects the dataprovider value again.
+     */
+    private recreatePicker() {
+        if (this.picker) {
+            this.picker.dispose();
+            this.picker = null as any;
+            this.initializePicker();
+            const dataProviderID = this._dataProviderID();
+            const value = (dataProviderID instanceof Date) ? DateTime.convert(dataProviderID, undefined, this.config.localization) : null;
+            this.picker.dates.setValue(value as any);
         }
     }
 }

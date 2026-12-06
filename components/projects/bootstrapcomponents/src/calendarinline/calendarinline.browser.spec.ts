@@ -105,6 +105,32 @@ describe.runIf(isBrowser)('ServoyBootstrapCalendarinline (browser)', () => {
         expect(el.classList.contains('mystyle')).toBe(true);
     });
 
+    describe('calendarWeeks (#8)', () => {
+        // tempus-dominus renders a week number column with the css class 'cw'
+        const weekCells = () => (fixture.nativeElement.querySelector('.bts-calendar-inline') as HTMLElement).querySelectorAll('.cw');
+
+        it('shows no week numbers when calendarWeeks is false', async () => {
+            expect(weekCells().length).toBe(0);
+        });
+
+        it('shows the week numbers when calendarWeeks is true', async () => {
+            await createComponent({ calendarWeeks: true });
+            expect(weekCells().length).toBeGreaterThan(0);
+        });
+
+        it('shows and hides the week numbers when calendarWeeks changes at runtime', async () => {
+            fixture.componentRef.setInput('calendarWeeks', true);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(weekCells().length).toBeGreaterThan(0);
+
+            fixture.componentRef.setInput('calendarWeeks', false);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(weekCells().length).toBe(0);
+        });
+    });
+
     it('should update when dataProviderID changes', async () => {
         fixture.componentRef.setInput('dataProviderID', new Date(2025, 10, 20));
         fixture.detectChanges();
