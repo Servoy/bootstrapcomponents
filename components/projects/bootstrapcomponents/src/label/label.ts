@@ -22,6 +22,29 @@ export class ServoyBootstrapLabel extends ServoyBootstrapBaseLabel<HTMLSpanEleme
                 if(this.enabled()) this.onDoubleClickMethodID()!(e, this.getDataTarget(e));
             });
         }
+        if (this.labelFor() && (this.onActionMethodID() || this.onDoubleClickMethodID() || this.onRightClickMethodID())) {
+            const focusElement = this.getFocusElement();
+            this.renderer.listen(focusElement, 'mousedown', (e: MouseEvent) => e.preventDefault());
+            this.renderer.listen(focusElement, 'click', (e: MouseEvent) => {
+                if (!e.defaultPrevented) return;
+                const labelEl = (e.target as HTMLElement | null)?.closest?.('label.bts-label-text') as HTMLLabelElement | null;
+                if (labelEl && focusElement.contains(labelEl)) this.activateLabelForTarget(labelEl);
+            });
+        }
+    }
+
+    private activateLabelForTarget(labelEl: HTMLLabelElement) {
+        const focusableSelector = 'input, textarea, select, button, [tabindex]';
+        let target = (labelEl.control ?? document.getElementById(this.labelFor()!)) as HTMLElement | null;
+        if (target && !target.matches(focusableSelector)) {
+            target = target.querySelector<HTMLElement>(focusableSelector);
+        }
+        if (!target) return;
+        if (target instanceof HTMLInputElement && (target.type === 'checkbox' || target.type === 'radio')) {
+            target.click();
+        } else {
+            target.focus();
+        }
     }
 
     svyOnChanges(changes: SimpleChanges) {
